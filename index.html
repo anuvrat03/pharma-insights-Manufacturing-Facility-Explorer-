@@ -14,9 +14,8 @@
             margin: 0 auto; 
         }
 
-        /* --- NEW HEADER STYLES --- */
+        /* HEADER STYLES */
         .header-banner {
-            /* Pharma/Lab background image */
             background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1200&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
@@ -28,16 +27,13 @@
             position: relative;
             overflow: hidden;
         }
-
-        /* The light overlay to keep text readable */
         .header-banner::before {
             content: "";
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255, 255, 255, 0.85); /* Light shade */
+            background: rgba(255, 255, 255, 0.85);
             z-index: 1;
         }
-
         .header-banner h1 {
             position: relative;
             z-index: 2;
@@ -46,7 +42,6 @@
             margin: 0;
             line-height: 1.3;
         }
-
         .header-banner p {
             position: relative;
             z-index: 2;
@@ -106,6 +101,7 @@
             font-weight: bold; 
         }
         button:hover { background: #004494; }
+        
         #map-container { 
             height: 400px; 
             width: 100%; 
@@ -121,22 +117,20 @@
 </head>
 <body>
 
-    <!-- NEW HEADER WITH BACKGROUND -->
     <div class="header-banner">
         <h1>Pharma Insight & Manufacturing Facility Explorer</h1>
         <p>Daily insights on scientific heritage & global manufacturing</p>
     </div>
 
-    <!-- 1. THE DAILY STORY -->
     <div class="story-card">
         <div class="date-badge" id="date-display">Loading Date...</div>
         <p class="story-text" id="story-display">Loading today's insight...</p>
     </div>
 
-    <!-- 2. THE MAP EXPLORER -->
     <h2 style="color: #333; font-size: 1.3rem; margin-bottom: 10px;">Satellite Explorer</h2>
     <div class="search-container">
-        <input type="text" id="factoryName" placeholder="e.g., Sun Pharma Vadodara" onkeypress="if(event.key==='Enter') exploreFacility()">
+        <!-- Changed the placeholder to a more standard format -->
+        <input type="text" id="factoryName" placeholder="e.g., Dr Reddy's Laboratories Hyderabad" onkeypress="if(event.key==='Enter') exploreFacility()">
         <button onclick="exploreFacility()">Explore</button>
     </div>
 
@@ -145,9 +139,7 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. DAILY STORY LOGIC (Ready for your new facts)
-        // ==========================================
+        // DAILY STORY LOGIC
         const dailyStories = [
             "In 1928, Alexander Fleming accidentally discovered Penicillin when he noticed mold killing bacteria in a petri dish. This marked the beginning of the modern antibiotic era.",
             "The term 'API' (Active Pharmaceutical Ingredient) refers to the biologically active component of a drug. The rest of the pill is called the 'excipient'—inactive substances that help with delivery and stability.",
@@ -169,15 +161,14 @@
         }
         loadDailyContent();
 
-        // ==========================================
-        // 2. MAP LOGIC
-        // ==========================================
+        // UPDATED MAP LOGIC - CLEAN RED PIN
         function exploreFacility() {
             const factory = document.getElementById("factoryName").value.trim();
             if (!factory) { alert("Please enter a facility name."); return; }
 
-            // 't=k' forces satellite view. 'z=15' is the zoom level.
-            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed`;
+            // Using 'q' drops a clean red pin on the exact coordinate/business match.
+            // 't=k' forces satellite view. 'z=17' zooms in tightly so the facility fills the screen.
+            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=17&output=embed`;
             
             document.getElementById("map-container").innerHTML = `
                 <iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
