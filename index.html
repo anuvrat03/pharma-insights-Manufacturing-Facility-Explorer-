@@ -3,153 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pharma Insight Explorer</title>
+    <title>Daily Scientific Heritage</title>
     <style>
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            padding: 15px; 
-            background-color: #f8f9fa; 
-            color: #333;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        h1 { color: #0056b3; }
-        .search-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        input { 
-            flex-grow: 1;
-            padding: 12px; 
-            border-radius: 6px; 
-            border: 1px solid #ccc; 
-            font-size: 16px;
-        }
-        button { 
-            padding: 12px 20px; 
-            background: #0056b3; 
-            color: white; 
-            border: none; 
-            border-radius: 6px; 
-            font-size: 16px;
-            cursor: pointer; 
-            font-weight: bold;
-        }
-        button:hover { background: #004494; }
-        #map-container { 
-            height: 400px; 
-            width: 100%; 
-            margin-top: 15px; 
-            border-radius: 8px;
-            background-color: #e9ecef;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        #ai-output { 
-            margin-top: 20px; 
             padding: 20px; 
-            background: white; 
-            border-radius: 8px; 
-            border-left: 5px solid #28a745; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            display: none; 
+            background-color: #f4f7f6; 
+            color: #333; 
+            max-width: 600px; 
+            margin: 0 auto; 
         }
-        .loading { color: #666; font-style: italic; }
+        h1 { 
+            color: #0056b3; 
+            text-align: center; 
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+        .story-card { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 5px solid #1976d2;
+        }
+        .date-badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .story-text { 
+            line-height: 1.7; 
+            font-size: 1.1rem; 
+            color: #2c3e50;
+            margin: 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #999;
+        }
     </style>
 </head>
 <body>
 
-    <h1>Pharma Facility Explorer</h1>
-    <p>Enter a manufacturing facility name to view its satellite location and generate an AI insight.</p>
+    <h1>Scientific Heritage</h1>
+    <p class="subtitle">Daily insights on pharmaceutical history & facts</p>
 
-    <div class="search-container">
-        <input type="text" id="factoryName" placeholder="e.g., Dr. Reddy's Hyderabad" onkeypress="handleKeyPress(event)">
-        <button onclick="exploreFacility()">Explore</button>
+    <div class="story-card">
+        <div class="date-badge" id="date-display">Loading Date...</div>
+        <p class="story-text" id="story-display">Loading today's insight...</p>
     </div>
 
-    <!-- Map Container -->
-    <div id="map-container">
-        <p style="color: #888;">Map will load here...</p>
-    </div>
-
-    <!-- AI Output Container -->
-    <div id="ai-output">
-        <h3>AI Insight</h3>
-        <p id="ai-text" class="loading"></p>
+    <div class="footer">
+        A learner's project dedicated to pharmaceutical intelligence.
     </div>
 
     <script>
-        // Allow pressing "Enter" to trigger search
-        function handleKeyPress(event) {
-            if (event.key === "Enter") {
-                exploreFacility();
-            }
+        // THIS IS THE LIST OF STORIES. 
+        // You can add 30+ stories here, and the site will cycle through them every day!
+        const dailyStories = [
+            "In 1928, Alexander Fleming accidentally discovered Penicillin when he noticed mold killing bacteria in a petri dish. This marked the beginning of the modern antibiotic era.",
+            "The term 'API' (Active Pharmaceutical Ingredient) refers to the biologically active component of a drug. The rest of the pill is called the 'excipient'—inactive substances that help with delivery and stability.",
+            "Aspirin, one of the most common medicines, is derived from salicin, a compound found in the bark of the willow tree. It was officially synthesized by Felix Hoffmann at Bayer in 1897.",
+            "Before a formulation can be manufactured, the API must undergo rigorous analytical testing to ensure its purity is above 99.5%.",
+            "Insulin was first isolated in 1921 by Frederick Banting and Charles Best. Before this, diabetes was a fatal disease. Today, it is produced using recombinant DNA technology.",
+            "The FDA (Food and Drug Administration) was officially formed in 1906 after the publication of Upton Sinclair's 'The Jungle', which exposed unsanitary conditions in meatpacking and pharmaceutical plants.",
+            "Many life-saving drugs are actually 'chiral'—meaning their molecules exist in two mirror-image forms. Often, only one form heals, while the other can be harmful. Formulation scientists must separate them carefully.",
+            "In the pharmaceutical industry, a 'Cleanroom' is classified by the number of particles per cubic meter. An ISO Class 5 cleanroom allows only 3,520 particles, ensuring sterile manufacturing for injectables."
+        ];
+
+        function loadDailyContent() {
+            const now = new Date();
+            
+            // Format the date nicely (e.g., "December 11, 2026")
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById("date-display").innerText = now.toLocaleDateString('en-US', options);
+
+            // Get the day of the month (1-31)
+            const dayOfMonth = now.getDate(); 
+            
+            // Use the modulo operator (%) to cycle through the list based on the day.
+            // If today is the 11th, it picks index 11.
+            const storyIndex = dayOfMonth % dailyStories.length;
+            
+            // Display the story
+            document.getElementById("story-display").innerText = dailyStories[storyIndex];
         }
 
-        function exploreFacility() {
-            const factory = document.getElementById("factoryName").value.trim();
-            if (!factory) {
-                alert("Please enter a facility name.");
-                return;
-            }
-
-            // 1. Load the Map (Using Google Maps Embed without API key)
-            // 't=k' forces satellite view. 'z=15' is zoom level.
-            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed`;
-            document.getElementById("map-container").innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>`;
-
-            // 2. Setup AI Generation
-            const aiOutputDiv = document.getElementById("ai-output");
-            const aiText = document.getElementById("ai-text");
-            
-            aiOutputDiv.style.display = "block";
-            aiText.classList.add("loading");
-            aiText.innerText = "Generating intelligence from OpenRouter...";
-
-            // 3. Call OpenRouter API
-            // Using the key you provided.
-            const apiKey = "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"; 
-            
-            const prompt = `Provide a concise, intellectual insight (max 4 sentences) about the pharmaceutical manufacturing facility named: "${factory}". 
-            If it is a known facility, mention whether it primarily focuses on API (Active Pharmaceutical Ingredients) or Formulation. 
-            If it is a general location or unknown, provide a general insight about pharmaceutical manufacturing in that region.`;
-
-            fetch("https://openrouter.ai/api/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${apiKey}`,
-                    "Content-Type": "application/json",
-                    "HTTP-Referer": window.location.href, // Good practice for OpenRouter
-                    "X-Title": "Pharma Insight Explorer"
-                },
-                body: JSON.stringify({
-                    model: "openrouter/free", // Automatically routes to a free model
-                    messages: [{ role: "user", content: prompt }]
-                })
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                aiText.classList.remove("loading");
-                if (data.choices && data.choices.length > 0) {
-                    aiText.innerText = data.choices[0].message.content;
-                } else {
-                    aiText.innerText = "OpenRouter returned an empty response.";
-                }
-            })
-            .catch(error => {
-                aiText.classList.remove("loading");
-                aiText.innerText = "Error connecting to AI. Make sure your API key is valid and has credits. (See console for details)";
-                console.error("OpenRouter Error:", error);
-            });
-        }
+        // Run the function as soon as the page loads
+        loadDailyContent();
     </script>
 </body>
 </html>
