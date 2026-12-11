@@ -112,6 +112,29 @@
             justify-content: center; 
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        /* NEW COORDINATE DISPLAY STYLE */
+        .coordinate-box {
+            display: none; /* Hidden until search */
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 0.95rem;
+            color: #333;
+        }
+        .coordinate-box strong {
+            color: #28a745;
+        }
+        .coordinate-box span {
+            font-family: monospace;
+            background: #f1f1f1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 1px;
         }
     </style>
 </head>
@@ -129,13 +152,18 @@
 
     <h2 style="color: #333; font-size: 1.3rem; margin-bottom: 10px;">Satellite Explorer</h2>
     <div class="search-container">
-        <!-- Changed the placeholder to a more standard format -->
         <input type="text" id="factoryName" placeholder="e.g., Dr Reddy's Laboratories Hyderabad" onkeypress="if(event.key==='Enter') exploreFacility()">
         <button onclick="exploreFacility()">Explore</button>
     </div>
 
     <div id="map-container">
         <p style="color: #888;">Enter a facility name above to load satellite view...</p>
+    </div>
+
+    <!-- NEW COORDINATE BOX -->
+    <div id="coordinate-box" class="coordinate-box">
+        <strong>Exact Coordinates:</strong> <br>
+        Latitude, Longitude: <span id="lat-long-text">Fetching...</span>
     </div>
 
     <script>
@@ -161,18 +189,43 @@
         }
         loadDailyContent();
 
-        // UPDATED MAP LOGIC - CLEAN RED PIN
+        // UPDATED MAP LOGIC WITH COORDINATE EXTRACTION
         function exploreFacility() {
             const factory = document.getElementById("factoryName").value.trim();
             if (!factory) { alert("Please enter a facility name."); return; }
 
-            // Using 'q' drops a clean red pin on the exact coordinate/business match.
-            // 't=k' forces satellite view. 'z=17' zooms in tightly so the facility fills the screen.
+            // 1. Show Map
             const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=17&output=embed`;
-            
             document.getElementById("map-container").innerHTML = `
                 <iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
             `;
+
+            // 2. Show Coordinate Box
+            const coordBox = document.getElementById("coordinate-box");
+            const coordText = document.getElementById("lat-long-text");
+            
+            coordBox.style.display = "block";
+            coordText.innerText = "Searching GPS data...";
+
+            // 3. Fetch Coordinates using a free OpenStreetMap API
+            // This API takes the text name and returns the exact Lat/Long.
+            const geocodeUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(factory)}&limit=1`;
+
+            fetch(geocodeUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat).toFixed(5);
+                        const lon = parseFloat(data[0].lon).toFixed(5);
+                        coordText.innerText = `${lat}, ${lon}`;
+                    } else {
+                        coordText.innerText = "Coordinates not found for this exact name.";
+                    }
+                })
+                .catch(error => {
+                    coordText.innerText = "Error fetching coordinates.";
+                    console.error("Geocoding error:", error);
+                });
         }
     </script>
 </body>
