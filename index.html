@@ -1,22 +1,73 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Pharma Insight</title>
+    <title>Pharma Insight Explorer</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: sans-serif; padding: 15px; background-color: #f4f4f9; }
+        input { padding: 10px; width: 70%; border-radius: 5px; border: 1px solid #ccc; }
+        button { padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #map { height: 300px; width: 100%; margin-top: 15px; border-radius: 8px; }
+        #ai-output { margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #007bff; display: none; }
+    </style>
 </head>
 <body>
-    <h1>Pharmaceutical Manufacturing Facilities</h1>
-    <p>Satellite view will appear below:</p>
 
-    <!-- This is the map, we'll fill in the link later -->
-    <iframe 
-        width="100%" 
-        height="400" 
-        style="border:0" 
-        referrerpolicy="strict-origin-when-cross-origin"
-        src="https://www.google.com/maps/embed/v1/view?key=YOUR_API_KEY&center=17.3850,78.4867&zoom=14&maptype=satellite"
-        allowfullscreen>
-    </iframe>
+    <h2>Pharma Facility Explorer</h2>
+    <p>Enter a facility name to see its location and AI-generated insight:</p>
+
+    <!-- 1. The Search Box -->
+    <input type="text" id="factoryName" placeholder="e.g., Dr. Reddy's Hyderabad">
+    <button onclick="findFactory()">Explore</button>
+
+    <!-- 2. The Map Container -->
+    <div id="map"></div>
+
+    <!-- 3. The AI Insight Container -->
+    <div id="ai-output">
+        <h3>AI Insight:</h3>
+        <p id="ai-text">Loading...</p>
+    </div>
+
+    <script>
+        // Function to load the map and call OpenRouter
+        function findFactory() {
+            var factory = document.getElementById("factoryName").value;
+            if (!factory) return alert("Please enter a facility name!");
+
+            // 1. Load the Map (Using a simple free embed link)
+            document.getElementById("map").innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0" src="https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed" allowfullscreen></iframe>`;
+
+            // 2. Prepare the OpenRouter AI Call
+            document.getElementById("ai-output").style.display = "block";
+            document.getElementById("ai-text").innerText = "Generating intelligence...";
+
+            // REPLACE THIS WITH YOUR ACTUAL OPENROUTER KEY
+            const apiKey = "YOUR_OPENROUTER_API_KEY"; 
+
+            const prompt = `Provide a short, 3-sentence intellectual insight about the pharmaceutical manufacturing facility: ${factory}. Mention if it is focused on API or Formulation.`;
+
+            fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${apiKey}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "openrouter/free", // Uses a free model
+                    messages: [{ role: "user", content: prompt }]
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Display the AI result
+                document.getElementById("ai-text").innerText = data.choices[0].message.content;
+            })
+            .catch(error => {
+                document.getElementById("ai-text").innerText = "Error generating insight. Check your API key.";
+            });
+        }
+    </script>
 
 </body>
 </html>
