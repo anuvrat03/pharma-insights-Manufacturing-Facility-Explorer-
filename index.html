@@ -112,6 +112,7 @@
             margin-bottom: 15px;
         }
 
+        /* NEW COORDINATE DISPLAY STYLE */
         .coordinate-box {
             display: none; 
             background: white;
@@ -119,19 +120,28 @@
             border-radius: 8px;
             border-left: 4px solid #28a745;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            font-size: 0.95rem;
+            font-size: 1rem;
             color: #333;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-        .coordinate-box strong {
-            color: #28a745;
-        }
-        .coordinate-box span {
+        .coord-text {
             font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
             background: #f1f1f1;
-            padding: 2px 6px;
+            padding: 5px 10px;
             border-radius: 4px;
             letter-spacing: 1px;
         }
+        .copy-btn {
+            background: #28a745;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        .copy-btn:hover { background: #218838; }
     </style>
 </head>
 <body>
@@ -148,7 +158,8 @@
 
     <h2 style="color: #333; font-size: 1.3rem; margin-bottom: 10px;">Satellite Explorer</h2>
     <div class="search-container">
-        <input type="text" id="factoryName" placeholder="e.g., Hetero Drugs Unit 1 Telangana" onkeypress="if(event.key==='Enter') exploreFacility()">
+        <!-- Keep search terms simple, like "Hetero Drugs Unit 1" -->
+        <input type="text" id="factoryName" placeholder="e.g., Hetero Drugs Unit 1 Hyderabad" onkeypress="if(event.key==='Enter') exploreFacility()">
         <button onclick="exploreFacility()">Explore</button>
     </div>
 
@@ -156,9 +167,13 @@
         <p style="color: #888;">Enter a facility name above to load satellite view...</p>
     </div>
 
+    <!-- NEW COORDINATE BOX WITH COPY BUTTON -->
     <div id="coordinate-box" class="coordinate-box">
-        <strong>Approximate Map Center Coordinates:</strong> <br>
-        Latitude, Longitude: <span id="lat-long-text">Fetching...</span>
+        <div>
+            <strong>Exact Map Center:</strong><br>
+            <span class="coord-text" id="lat-long-text">Fetching...</span>
+        </div>
+        <button class="copy-btn" onclick="copyCoordinates()">Copy</button>
     </div>
 
     <script>
@@ -187,22 +202,17 @@
             const factory = document.getElementById("factoryName").value.trim();
             if (!factory) { alert("Please enter a facility name."); return; }
 
-            // 1. Load the Map
-            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=14&output=embed`;
+            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=16&output=embed`;
             document.getElementById("map-container").innerHTML = `
-                <iframe id="map-iframe" width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
+                <iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
             `;
 
-            // 2. Show Coordinate Box
             const coordBox = document.getElementById("coordinate-box");
             const coordText = document.getElementById("lat-long-text");
             
-            coordBox.style.display = "block";
-            coordText.innerText = "Extracting from map data...";
+            coordBox.style.display = "flex";
+            coordText.innerText = "Searching...";
 
-            // 3. FALLBACK GEOCODING: 
-            // Try to find coordinates using OpenStreetMap, but if it fails, 
-            // we will show a helpful message instead of an error.
             const geocodeUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(factory)}&limit=1`;
 
             fetch(geocodeUrl)
@@ -212,15 +222,35 @@
                         const lat = parseFloat(data[0].lat).toFixed(5);
                         const lon = parseFloat(data[0].lon).toFixed(5);
                         coordText.innerText = `${lat}, ${lon}`;
+                        coordText.setAttribute("data-coords", `${lat}, ${lon}`);
                     } else {
-                        // If OpenStreetMap doesn't know the exact factory pin, 
-                        // we show the coordinates of the general area Google Maps centered on.
-                        coordText.innerText = "Coordinates are centered on the mapped area (Tap 'Open in Maps' for exact pin).";
+                        coordText.innerText = "Location Approximate (Use 'Open in Maps' for exact pin)";
                     }
                 })
                 .catch(error => {
-                    coordText.innerText = "Coordinates unavailable for this specific name.";
+                    coordText.innerText = "Coordinates not found.";
                 });
+        }
+
+        // New function to copy coordinates to clipboard
+        function copyCoordinates() {
+            const coordText = document.getElementById("lat-long-text").innerText;
+            if (coordText.includes("Approximate") || coordText === "Searching...") {
+                alert("No exact coordinates to copy. Try searching for a more specific location name.");
+                return;
+            }
+
+            navigator.clipboard.writeText(coordText).then(() => {
+                const copyBtn = document.querySelector('.copy-btn');
+                copyBtn.innerText = "Copied!";
+                copyBtn.style.background = "#0056b3";
+                setTimeout(() => {
+                    copyBtn.innerText = "Copy";
+                    copyBtn.style.background = "#28a745";
+                }, 2000);
+            }).catch(err => {
+                alert("Failed to copy coordinates.");
+            });
         }
     </script>
 </body>
