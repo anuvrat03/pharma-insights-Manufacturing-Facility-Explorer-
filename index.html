@@ -1,73 +1,155 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Pharma Insight Explorer</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma Insight Explorer</title>
     <style>
-        body { font-family: sans-serif; padding: 15px; background-color: #f4f4f9; }
-        input { padding: 10px; width: 70%; border-radius: 5px; border: 1px solid #ccc; }
-        button { padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        #map { height: 300px; width: 100%; margin-top: 15px; border-radius: 8px; }
-        #ai-output { margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #007bff; display: none; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 15px; 
+            background-color: #f8f9fa; 
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 { color: #0056b3; }
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input { 
+            flex-grow: 1;
+            padding: 12px; 
+            border-radius: 6px; 
+            border: 1px solid #ccc; 
+            font-size: 16px;
+        }
+        button { 
+            padding: 12px 20px; 
+            background: #0056b3; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            font-size: 16px;
+            cursor: pointer; 
+            font-weight: bold;
+        }
+        button:hover { background: #004494; }
+        #map-container { 
+            height: 400px; 
+            width: 100%; 
+            margin-top: 15px; 
+            border-radius: 8px;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #ai-output { 
+            margin-top: 20px; 
+            padding: 20px; 
+            background: white; 
+            border-radius: 8px; 
+            border-left: 5px solid #28a745; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none; 
+        }
+        .loading { color: #666; font-style: italic; }
     </style>
 </head>
 <body>
 
-    <h2>Pharma Facility Explorer</h2>
-    <p>Enter a facility name to see its location and AI-generated insight:</p>
+    <h1>Pharma Facility Explorer</h1>
+    <p>Enter a manufacturing facility name to view its satellite location and generate an AI insight.</p>
 
-    <!-- 1. The Search Box -->
-    <input type="text" id="factoryName" placeholder="e.g., Dr. Reddy's Hyderabad">
-    <button onclick="findFactory()">Explore</button>
+    <div class="search-container">
+        <input type="text" id="factoryName" placeholder="e.g., Dr. Reddy's Hyderabad" onkeypress="handleKeyPress(event)">
+        <button onclick="exploreFacility()">Explore</button>
+    </div>
 
-    <!-- 2. The Map Container -->
-    <div id="map"></div>
+    <!-- Map Container -->
+    <div id="map-container">
+        <p style="color: #888;">Map will load here...</p>
+    </div>
 
-    <!-- 3. The AI Insight Container -->
+    <!-- AI Output Container -->
     <div id="ai-output">
-        <h3>AI Insight:</h3>
-        <p id="ai-text">Loading...</p>
+        <h3>AI Insight</h3>
+        <p id="ai-text" class="loading"></p>
     </div>
 
     <script>
-        // Function to load the map and call OpenRouter
-        function findFactory() {
-            var factory = document.getElementById("factoryName").value;
-            if (!factory) return alert("Please enter a facility name!");
+        // Allow pressing "Enter" to trigger search
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                exploreFacility();
+            }
+        }
 
-            // 1. Load the Map (Using a simple free embed link)
-            document.getElementById("map").innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0" src="https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed" allowfullscreen></iframe>`;
+        function exploreFacility() {
+            const factory = document.getElementById("factoryName").value.trim();
+            if (!factory) {
+                alert("Please enter a facility name.");
+                return;
+            }
 
-            // 2. Prepare the OpenRouter AI Call
-            document.getElementById("ai-output").style.display = "block";
-            document.getElementById("ai-text").innerText = "Generating intelligence...";
+            // 1. Load the Map (Using Google Maps Embed without API key)
+            // 't=k' forces satellite view. 'z=15' is zoom level.
+            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed`;
+            document.getElementById("map-container").innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>`;
 
-            // REPLACE THIS WITH YOUR ACTUAL OPENROUTER KEY
-            const apiKey = "YOUR_OPENROUTER_API_KEY"; 
+            // 2. Setup AI Generation
+            const aiOutputDiv = document.getElementById("ai-output");
+            const aiText = document.getElementById("ai-text");
+            
+            aiOutputDiv.style.display = "block";
+            aiText.classList.add("loading");
+            aiText.innerText = "Generating intelligence from OpenRouter...";
 
-            const prompt = `Provide a short, 3-sentence intellectual insight about the pharmaceutical manufacturing facility: ${factory}. Mention if it is focused on API or Formulation.`;
+            // 3. Call OpenRouter API
+            // Using the key you provided.
+            const apiKey = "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"; 
+            
+            const prompt = `Provide a concise, intellectual insight (max 4 sentences) about the pharmaceutical manufacturing facility named: "${factory}". 
+            If it is a known facility, mention whether it primarily focuses on API (Active Pharmaceutical Ingredients) or Formulation. 
+            If it is a general location or unknown, provide a general insight about pharmaceutical manufacturing in that region.`;
 
             fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
                 headers: {
                     "Authorization": `Bearer ${apiKey}`,
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": window.location.href, // Good practice for OpenRouter
+                    "X-Title": "Pharma Insight Explorer"
                 },
                 body: JSON.stringify({
-                    model: "openrouter/free", // Uses a free model
+                    model: "openrouter/free", // Automatically routes to a free model
                     messages: [{ role: "user", content: prompt }]
                 })
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
-                // Display the AI result
-                document.getElementById("ai-text").innerText = data.choices[0].message.content;
+                aiText.classList.remove("loading");
+                if (data.choices && data.choices.length > 0) {
+                    aiText.innerText = data.choices[0].message.content;
+                } else {
+                    aiText.innerText = "OpenRouter returned an empty response.";
+                }
             })
             .catch(error => {
-                document.getElementById("ai-text").innerText = "Error generating insight. Check your API key.";
+                aiText.classList.remove("loading");
+                aiText.innerText = "Error connecting to AI. Make sure your API key is valid and has credits. (See console for details)";
+                console.error("OpenRouter Error:", error);
             });
         }
     </script>
-
 </body>
 </html>
