@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Scientific Heritage</title>
+    <title>Pharma Insight Explorer</title>
     <style>
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            padding: 20px; 
+            padding: 15px; 
             background-color: #f4f7f6; 
             color: #333; 
-            max-width: 600px; 
+            max-width: 800px; 
             margin: 0 auto; 
         }
         h1 { 
@@ -23,14 +23,17 @@
             text-align: center;
             color: #666;
             font-size: 0.9rem;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
+
+        /* DAILY STORY CARD STYLES */
         .story-card { 
             background: white; 
             border-radius: 12px; 
-            padding: 25px; 
+            padding: 20px; 
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             border-top: 5px solid #1976d2;
+            margin-bottom: 30px;
         }
         .date-badge {
             display: inline-block;
@@ -40,39 +43,78 @@
             border-radius: 20px;
             font-size: 0.85rem;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
         .story-text { 
-            line-height: 1.7; 
-            font-size: 1.1rem; 
+            line-height: 1.6; 
+            font-size: 1.05rem; 
             color: #2c3e50;
             margin: 0;
         }
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 0.8rem;
-            color: #999;
+
+        /* MAP SEARCH STYLES */
+        .search-container { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 15px; 
+        }
+        input { 
+            flex-grow: 1; 
+            padding: 12px; 
+            border-radius: 6px; 
+            border: 1px solid #ccc; 
+            font-size: 16px; 
+        }
+        button { 
+            padding: 12px 20px; 
+            background: #0056b3; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
+        button:hover { background: #004494; }
+        #map-container { 
+            height: 400px; 
+            width: 100%; 
+            border-radius: 8px; 
+            background-color: #e9ecef; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
     </style>
 </head>
 <body>
 
-    <h1>Scientific Heritage</h1>
-    <p class="subtitle">Daily insights on pharmaceutical history & facts</p>
+    <h1>Pharma Insight Explorer</h1>
+    <p class="subtitle">Daily insights on scientific heritage & global manufacturing facilities</p>
 
+    <!-- 1. THE DAILY STORY -->
     <div class="story-card">
         <div class="date-badge" id="date-display">Loading Date...</div>
         <p class="story-text" id="story-display">Loading today's insight...</p>
     </div>
 
-    <div class="footer">
-        A learner's project dedicated to pharmaceutical intelligence.
+    <!-- 2. THE MAP EXPLORER -->
+    <h2 style="color: #333; font-size: 1.3rem; margin-bottom: 10px;">Facility Satellite Explorer</h2>
+    <div class="search-container">
+        <input type="text" id="factoryName" placeholder="e.g., Sun Pharma Vadodara" onkeypress="if(event.key==='Enter') exploreFacility()">
+        <button onclick="exploreFacility()">Explore</button>
+    </div>
+
+    <div id="map-container">
+        <p style="color: #888;">Enter a facility name above to load satellite view...</p>
     </div>
 
     <script>
-        // THIS IS THE LIST OF STORIES. 
-        // You can add 30+ stories here, and the site will cycle through them every day!
+        // ==========================================
+        // 1. DAILY STORY LOGIC
+        // ==========================================
         const dailyStories = [
             "In 1928, Alexander Fleming accidentally discovered Penicillin when he noticed mold killing bacteria in a petri dish. This marked the beginning of the modern antibiotic era.",
             "The term 'API' (Active Pharmaceutical Ingredient) refers to the biologically active component of a drug. The rest of the pill is called the 'excipient'—inactive substances that help with delivery and stability.",
@@ -80,30 +122,34 @@
             "Before a formulation can be manufactured, the API must undergo rigorous analytical testing to ensure its purity is above 99.5%.",
             "Insulin was first isolated in 1921 by Frederick Banting and Charles Best. Before this, diabetes was a fatal disease. Today, it is produced using recombinant DNA technology.",
             "The FDA (Food and Drug Administration) was officially formed in 1906 after the publication of Upton Sinclair's 'The Jungle', which exposed unsanitary conditions in meatpacking and pharmaceutical plants.",
-            "Many life-saving drugs are actually 'chiral'—meaning their molecules exist in two mirror-image forms. Often, only one form heals, while the other can be harmful. Formulation scientists must separate them carefully.",
-            "In the pharmaceutical industry, a 'Cleanroom' is classified by the number of particles per cubic meter. An ISO Class 5 cleanroom allows only 3,520 particles, ensuring sterile manufacturing for injectables."
+            "Many life-saving drugs are actually 'chiral'—meaning their molecules exist in two mirror-image forms. Often, only one form heals, while the other can be harmful. Formulation scientists must separate them carefully."
         ];
 
         function loadDailyContent() {
             const now = new Date();
-            
-            // Format the date nicely (e.g., "December 11, 2026")
             const options = { year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById("date-display").innerText = now.toLocaleDateString('en-US', options);
 
-            // Get the day of the month (1-31)
             const dayOfMonth = now.getDate(); 
-            
-            // Use the modulo operator (%) to cycle through the list based on the day.
-            // If today is the 11th, it picks index 11.
             const storyIndex = dayOfMonth % dailyStories.length;
-            
-            // Display the story
             document.getElementById("story-display").innerText = dailyStories[storyIndex];
         }
-
-        // Run the function as soon as the page loads
         loadDailyContent();
+
+        // ==========================================
+        // 2. MAP LOGIC
+        // ==========================================
+        function exploreFacility() {
+            const factory = document.getElementById("factoryName").value.trim();
+            if (!factory) { alert("Please enter a facility name."); return; }
+
+            // 't=k' forces satellite view. 'z=15' is the zoom level.
+            const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=15&output=embed`;
+            
+            document.getElementById("map-container").innerHTML = `
+                <iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
+            `;
+        }
     </script>
 </body>
 </html>
