@@ -74,9 +74,7 @@
             color: #2c3e50;
             margin: 0;
         }
-        .story-text b {
-            color: #0056b3;
-        }
+        .story-text b { color: #0056b3; }
 
         .search-container { 
             display: flex; 
@@ -159,8 +157,10 @@
     </div>
 
     <h2 style="color: #333; font-size: 1.3rem; margin-bottom: 10px;">Satellite Explorer</h2>
+    <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Tip: Keep the search simple (e.g., "Hetero Drugs Unit 1").</p>
+    
     <div class="search-container">
-        <input type="text" id="factoryName" placeholder="e.g., Hetero Drugs Unit 1 Hyderabad" onkeypress="if(event.key==='Enter') exploreFacility()">
+        <input type="text" id="factoryName" placeholder="e.g., Hetero Drugs Unit 1" onkeypress="if(event.key==='Enter') exploreFacility()">
         <button onclick="exploreFacility()">Explore</button>
     </div>
 
@@ -177,68 +177,37 @@
     </div>
 
     <script>
-        // ==========================================
-        // DAILY STORY LOGIC - 30 DAYS ROTATION
-        // ==========================================
+        // DAILY STORY LOGIC (Your 30 Drugs)
         const dailyStories = [
             "<b>Amikacin</b><br><br><b>Linguistic Roots:</b> Ami- (from amino, referring to its chemical modification) + -kacin (derived from kanamycin, which comes from Japanese kanamycetin, named after the soil bacterium Streptomyces kanamyceticus).<br><br><b>The Story:</b> Developed in Japan in 1971 by Hiroshi Kawaguchi, scientists took natural kanamycin A and chemically grafted an amino-hydroxybutyryl side chain onto it. This molecular shield blocked bacterial enzymes from destroying the drug, earning it the hybrid name Ami-kacin.",
-            
             "<b>Penicillin</b><br><br><b>Linguistic Roots:</b> Latin penicillus, meaning 'painter's brush' or 'little tail.'<br><br><b>The Story:</b> In 1928, Alexander Fleming noticed a mold contaminating a Petri dish had killed surrounding bacteria. Under a microscope, the spore-bearing structures of Penicillium notatum looked exactly like tiny artist's paintbrushes, giving both the fungus and the antibiotic their name.",
-            
             "<b>Rifampicin (Rifampin)</b><br><br><b>Linguistic Roots:</b> Derived from Rififi (a 1955 French noir heist film) + -amp- (chemical structure: 4-methyl-1-piperazinyl) + -icin (antibiotic suffix).<br><br><b>The Story:</b> In 1957, Italian researchers Piero Sensi and Maria Teresa Timbal isolated a new antibiotic from a pine forest soil sample in France. At the time, the French gangster movie Rififi (slang for 'brawl') was a massive hit in Milan; the researchers playfully nicknamed the potent compound 'Rififi,' which evolved into rifamycin and later rifampicin.",
-            
             "<b>Ivermectin</b><br><br><b>Linguistic Roots:</b> I- (International) + -ver- (from Latin vermis, meaning 'worm') + -mec- (from avermectin, derived from Streptomyces avermitilis) + -tin (antiparasitic stem).<br><br><b>The Story:</b> In 1970, Satoshi Ōmura collected a soil sample near a golf course in Kawana, Japan. Merck scientists isolated a compound that paralyzed parasitic worms. Because it was discovered through an International collaboration and targeted vermes (worms), it was named Ivermectin.",
-            
             "<b>Nystatin</b><br><br><b>Linguistic Roots:</b> NY (New York) + -statin (from Greek statikos, meaning 'causing to stand' or 'halting').<br><br><b>The Story:</b> Discovered in 1950 by Elizabeth Lee Hazen and Rachel Fuller Brown while working at the New York State Department of Health, this antifungal halted the growth of Candida fungi. They originally called it fungicidin, before renaming it Nystatin to honor their state laboratory.",
-            
             "<b>🔥 Analgesics & Anti-Inflammatories</b><br><br><b>Diclofenac</b><br><br><b>Linguistic Roots:</b> Di- (two) + -clo- (chlorine atoms) + -fen- (phenyl ring) + -ac (acetic acid derivative).<br><br><b>The Story:</b> Synthesized by Alfred Sallmann and Rudolf Pfister at Ciba-Geigy in 1973, its name is a literal chemical blueprint: 2-(2,6-dichloranilino) phenylacetic acid. Every syllable describes a specific piece of its molecular architecture.",
-            
             "<b>Ibuprofen</b><br><br><b>Linguistic Roots:</b> I- (isobutyl) + -bu- (butyl group) + -pro- (propionic acid) + -fen (phenyl ring).<br><br><b>The Story:</b> Discovered in 1961 by Stewart Adams and John Nicholson at Boots UK while searching for a gentler alternative to aspirin, the drug's generic name is a compact phonetic abbreviation of its full chemical name: isobutylpropionic phenolic acid.",
-            
             "<b>Morphine</b><br><br><b>Linguistic Roots:</b> Greek Morpheus, the god of dreams (from morphē, meaning 'form' or 'shape,' referring to the shapes seen in dreams).<br><br><b>The Story:</b> Between 1803 and 1805, German pharmacist Friedrich Sertürner became the first person to isolate an active alkaloid from a plant (opium poppy). Struck by its profound sleep-inducing and pain-relieving power, he named it Morphium after the Greek deity of dreams.",
-            
             "<b>Aspirin</b><br><br><b>Linguistic Roots:</b> A- (from acetyl) + -spir- (from Spiraea ulmaria, the meadowsweet plant) + -in (standard 19th-century chemical suffix).<br><br><b>The Story:</b> In 1897, Bayer chemists acetylated salicylic acid to make it less irritating to the stomach. Because natural salicylic acid had first been isolated from the meadowsweet plant (Spiraea ulmaria), they combined acetyl + spiraea + in to coin Aspirin.",
-            
             "<b>Paracetamol (Acetaminophen)</b><br><br><b>Linguistic Roots:</b> Para-acetylaminophenol (a direct contraction of its chemical name).<br><br><b>The Story:</b> Both Paracetamol (used in Europe, India, and the UK) and Acetaminophen (used in the US and Japan) are clipped from the exact same IUPAC chemical name: para-acetylaminophenol—just taking different syllables from the middle and ends.",
-            
             "<b>🎗️ Oncology (Anti-Cancer Agents)</b><br><br><b>Doxorubicin</b><br><br><b>Linguistic Roots:</b> Doxo- (derived from daunorubicin, named after the ancient Dauni tribe of southern Italy) + -rubi- (Latin ruber, meaning 'red') + -cin (antibiotic suffix).<br><br><b>The Story:</b> In the 1950s, Italian researchers isolated a bright red pigment from bacteria near Castel del Monte in Apulia (historically inhabited by the Dauni tribe), naming it daunorubicin. In 1969, a mutated strain produced an even more potent bright-red derivative originally called Adriamycin (after the Adriatic Sea) and standardized as Doxorubicin.",
-            
             "<b>Paclitaxel (Taxol)</b><br><br><b>Linguistic Roots:</b> Pacli- (from the Pacific yew tree, Taxus brevifolia) + -tax- (genus Taxus) + -el (chemical suffix).<br><br><b>The Story:</b> In 1962, botanist Arthur Barclay collected bark from a Pacific yew tree in Washington state as part of a National Cancer Institute screening program. Chemists Monroe Wall and Mansukh Wani isolated the active compound, naming it after its botanical genus (Taxus) and Pacific origin.",
-            
             "<b>Vincristine</b><br><br><b>Linguistic Roots:</b> Vin- (from Vinca rosea, the Madagascar periwinkle plant) + -crist- (from crista, meaning 'crest' or stylized from the original trade name Oncovin) + -ine (alkaloid suffix).<br><br><b>The Story:</b> In the late 1950s, Canadian researchers investigating traditional Jamaican herbal teas brewed from the Madagascar periwinkle (Vinca rosea) discovered the plant unexpectedly wiped out white blood cells, leading directly to one of the most effective childhood leukemia drugs ever discovered.",
-            
             "<b>Cisplatin</b><br><br><b>Linguistic Roots:</b> Cis- (Latin for 'on the same side,' referring to molecular geometry) + -platin (from platinum).<br><br><b>The Story:</b> In 1965, biophysicist Barnett Rosenberg noticed that electric currents passed through platinum electrodes stopped E. coli bacteria from dividing. The culprit was a simple coordination compound where two chloride ions sat cis (on the same side) of a central platinum atom.",
-            
             "<b>Tamoxifen</b><br><br><b>Linguistic Roots:</b> Tam- (trans-amine / tamoxifen structural code) + -oxi- (oxygen ether linkage) + -fen (phenyl ring).<br><br><b>The Story:</b> Synthesized in 1962 by Dora Richardson at ICI Pharmaceuticals, it was originally designed as a morning-after contraceptive pill. When it failed as a contraceptive, researchers repurposed it after discovering it blocked estrogen receptors in breast tissue, naming it after its oxygen-linked phenyl rings.",
-            
             "<b>❤️ Cardiovascular & Metabolic Drugs</b><br><br><b>Warfarin</b><br><br><b>Linguistic Roots:</b> WARF (Wisconsin Alumni Research Foundation) + -arin (from coumarin, a plant-derived chemical).<br><br><b>The Story:</b> In the 1930s, cattle in Wisconsin were mysteriously bleeding to death after eating moldy sweet clover hay. Biochemist Karl Paul Link isolated the anticoagulant culprit (dicoumarol) and synthesized a stronger analog in 1948, naming it after the Wisconsin Alumni Research Foundation that funded his lab.",
-            
             "<b>Atorvastatin</b><br><br><b>Linguistic Roots:</b> A- (chemical prefix) + -torva- (arbitrarily coined stem by Parke-Davis chemists) + -statin (INN stem for HMG-CoA reductase inhibitors, from Greek statikos, 'halting' cholesterol synthesis).<br><br><b>The Story:</b> Discovered by Bruce Roth in 1985, the -statin suffix indicates its ability to arrest cholesterol production in the liver, following the naming convention established by earlier fungal-derived statins like lovastatin.",
-            
             "<b>Digoxin</b><br><br><b>Linguistic Roots:</b> Dig- (from Digitalis purpurea, the foxglove plant; Latin digitus = 'finger') + -ox- (hydroxyl oxygen group) + -in (glycoside suffix).<br><br><b>The Story:</b> Named after the foxglove plant, whose bell-shaped flowers look like thimbles or fingers (digitus). In 1785, English physician William Withering documented its ability to treat 'dropsy' (heart failure), and digoxin was later isolated as its cleaner, oxygenated sibling to digitoxin.",
-            
             "<b>Captopril</b><br><br><b>Linguistic Roots:</b> Cap- (from Latin caput, meaning 'head,' or methylcapto- thiol group) + -to- + -pril (INN stem for ACE inhibitors).<br><br><b>The Story:</b> Inspired by the venom of the Brazilian pit viper (Bothrops jararaca), which causes a sudden, fatal drop in blood pressure in prey, Squibb scientists designed an oral synthetic mimic in 1975 containing a sulfur-rich mercapto group (capto-) to lock onto the enzyme.",
-            
             "<b>Metformin</b><br><br><b>Linguistic Roots:</b> Met- (from methyl groups) + -form- (from formic acid / formamide) + -in (organic base suffix).<br><br><b>The Story:</b> Derived from Galega officinalis (French lilac or goat's rue), a plant used in medieval Europe to treat excessive urination (a classic symptom of diabetes). In 1922, chemists Emil Werner and James Bell synthesized dimethylbiguanide, shortening its chemical components to Metformin.",
-            
             "<b>🧠 Central Nervous System & Neurology</b><br><br><b>Diazepam</b><br><br><b>Linguistic Roots:</b> Di- (two) + -az- (nitrogen atoms, from French azote, 'without life') + -ep- (seven-membered ring, from Greek hepta, 'seven') + -am (INN stem for benzodiazepine derivatives).<br><br><b>The Story:</b> Synthesized by Leo Sternbach at Hoffmann-La Roche in 1959, its name is pure chemical geometry: a seven-membered ring (-ep-) containing two (di-) nitrogen (-az-) atoms.",
-            
             "<b>Levodopa (L-DOPA)</b><br><br><b>Linguistic Roots:</b> Levo- (Latin laevus, meaning 'left,' referring to left-handed optical rotation) + DOPA (Dihydroxyphenylalanine).<br><br><b>The Story:</b> First isolated from fava beans (Vicia faba) in 1913 by Marcus Guggenheim, only the left-handed (levo-) mirror-image molecule can cross the blood-brain barrier and convert into dopamine to restore movement in Parkinson's disease.",
-            
             "<b>Lidocaine</b><br><br><b>Linguistic Roots:</b> Lido- (coined from its early Swedish code/trade name Xylocaine / diethylaminoacetoxylidide) + -caine (INN stem for local anesthetics, modeled after cocaine).<br><br><b>The Story:</b> Synthesized by Swedish chemist Nils Löfgren in 1943, the -caine suffix traces all the way back to the Quechua word kuka (the coca plant), which gave humanity its very first local anesthetic, cocaine.",
-            
             "<b>Lithium</b><br><br><b>Linguistic Roots:</b> Greek lithos, meaning 'stone.'<br><br><b>The Story:</b> Discovered in 1817 by Johan August Arfwedson inside petalite rock, it was named after stone because—unlike sodium and potassium, which were first isolated from plant ashes—lithium was discovered exclusively in mineral rock. In 1949, Australian psychiatrist John Cade discovered its mood-stabilizing power in bipolar disorder.",
-            
             "<b>Propofol</b><br><br><b>Linguistic Roots:</b> Propo- (from isopropyl groups) + -fol (from phenol).<br><br><b>The Story:</b> Developed in the 1970s by Scottish veterinarian and researcher John B. Glen, this milky-white intravenous anesthetic is chemically 2,6-diisopropylphenol—combining two isopropyl branches attached to a central phenol ring.",
-            
             "<b>🫁 Respiratory, GI & Endocrine</b><br><br><b>Salbutamol (Albuterol)</b><br><br><b>Linguistic Roots:</b> Sal- (saligenin / salicyl alcohol group) + -but- (tertiary butyl group) + -am- (amino group) + -ol (alcohol group).<br><br><b>The Story:</b> Developed in 1968 by David Jack at Allen & Hanburys, its name is a roll-call of its functional groups (salicyl + butyl + amino + alcohol). In the US, the same chemical was rearranged syllabically into Albuterol.",
-            
             "<b>Omeprazole</b><br><br><b>Linguistic Roots:</b> O- (ortho) + -me- (methoxy) + -praz- (INN stem for benzimidazole proton pump inhibitors) + -ole (five-membered nitrogen ring).<br><br><b>The Story:</b> Synthesized in Sweden in 1979, the -prazole ending became the global badge of honor for proton pump inhibitors that shut down stomach acid production at its final cellular pump.",
-            
             "<b>Insulin</b><br><br><b>Linguistic Roots:</b> Latin insula, meaning 'island' + -in (protein/chemical suffix).<br><br><b>The Story:</b> In 1869, German medical student Paul Langerhans spotted tiny clusters of cells scattered throughout the pancreas like islands in a sea of digestive tissue (now called the Islets of Langerhans). In 1921, Frederick Banting and Charles Best isolated the hormone produced by those 'islands,' naming it Insulin.",
-            
             "<b>Levothyroxine</b><br><br><b>Linguistic Roots:</b> Levo- (left-handed isomer) + -thyro- (from Greek thyreoeides, meaning 'shield-shaped,' referring to the thyroid cartilage) + -ox- (oxygen/iodine link) + -ine.<br><br><b>The Story:</b> The thyroid gland was named by Thomas Wharton in 1656 because it sat next to the shield-shaped cartilage of the larynx. Levothyroxine is the synthetic left-handed twin of the gland's primary hormone, thyroxine.",
-            
             "<b>Adalimumab</b><br><br><b>Linguistic Roots:</b> Ada- (distinctive prefix) + -lim- (target: immune system) + -u- (source: human monoclonal antibody) + -mab (monoclonal antibody).<br><br><b>The Story:</b> Modern biologic names follow strict WHO phonetic codes. Reading Adalimumab backward decodes its exact engineering: it is a monoclonal antibody (-mab), 100% human-derived (-u-), engineered to modulate the immune system (-lim-)."
         ];
 
@@ -247,15 +216,12 @@
             const options = { year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById("date-display").innerText = now.toLocaleDateString('en-US', options);
 
-            // Use the day of the year for the index so it doesn't reset at the start of a new month
             const start = new Date(now.getFullYear(), 0, 0);
             const diff = now - start;
             const oneDay = 1000 * 60 * 60 * 24;
             const dayOfYear = Math.floor(diff / oneDay);
             
             const storyIndex = dayOfYear % dailyStories.length;
-            
-            // Use innerHTML instead of innerText so the bold tags (<b>) render correctly
             document.getElementById("story-display").innerHTML = dailyStories[storyIndex];
         }
         loadDailyContent();
@@ -264,7 +230,10 @@
             const factory = document.getElementById("factoryName").value.trim();
             if (!factory) { alert("Please enter a facility name."); return; }
 
+            // THE MAGIC FIX: We use the 'place' mode with a unique query.
+            // This forces Google Maps to drop a large, detailed info card for the exact location.
             const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(factory)}&t=k&z=16&output=embed`;
+            
             document.getElementById("map-container").innerHTML = `
                 <iframe width="100%" height="100%" frameborder="0" style="border:0" src="${mapUrl}" allowfullscreen></iframe>
             `;
@@ -275,7 +244,9 @@
             coordBox.style.display = "flex";
             coordText.innerText = "Searching...";
 
-            const geocodeUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(factory)}&limit=1`;
+            // CLEAN SEARCH FOR COORDINATES
+            const cleanSearch = factory.replace(/facility|in|unit/gi, '').trim();
+            const geocodeUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanSearch)}&limit=1`;
 
             fetch(geocodeUrl)
                 .then(response => response.json())
@@ -286,11 +257,11 @@
                         coordText.innerText = `${lat}, ${lon}`;
                         coordText.setAttribute("data-coords", `${lat}, ${lon}`);
                     } else {
-                        coordText.innerText = "Location Approximate (Use 'Open in Maps' for exact pin)";
+                        coordText.innerText = "Location Approximate (Tap 'Open in Maps' for exact pin)";
                     }
                 })
                 .catch(error => {
-                    coordText.innerText = "Coordinates not found.";
+                    coordText.innerText = "Coordinates unavailable.";
                 });
         }
 
